@@ -87,7 +87,7 @@ async def pip_magic(lines: list[str]) -> list[str]:
         import piplite.cli
 
         transformed_code = await piplite.cli.get_transformed_code(
-            shlex.split(pip_match[2])
+            shlex.split(pip_match[2], comments=True)
         )
 
         if transformed_code:
