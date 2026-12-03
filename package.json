@@ -54,7 +54,7 @@
     "prettier": "^3.10.1",
     "rimraf": "^6.1.4",
     "typescript": "~5.9.3",
-    "yarn-berry-deduplicate": "^6.1.1"
+    "yarn-berry-deduplicate": "^8.0.0"
   },
   "prettier": {
     "singleQuote": true,
