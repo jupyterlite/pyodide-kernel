@@ -18,7 +18,7 @@
     "rimraf": "^6.1.4"
   },
   "dependencies": {
-    "@jupyterlab/galata": "~5.6.6",
+    "@jupyterlab/galata": "~5.6.7",
     "@playwright/test": "^1.64.1"
   },
   "packageManager": "yarn@3.5.0"
