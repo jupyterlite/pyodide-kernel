@@ -53,7 +53,7 @@
     "@jupyterlab/coreutils": "^6.6.7",
     "@jupyterlab/logconsole": "^4.6.7",
     "@jupyterlite/services": "^0.8.8",
-    "coincident": "^1.2.3",
+    "coincident": "^4.1.1",
     "comlink": "^4.4.2"
   },
   "devDependencies": {
