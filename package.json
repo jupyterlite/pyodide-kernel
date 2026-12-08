@@ -25,7 +25,7 @@
     "docs:lite": "cd examples && jupyter lite build",
     "docs:sphinx": "sphinx-build -W -b html docs build/docs",
     "docs": "jlpm docs:lite && jlpm docs:sphinx",
-    "eslint:check": "eslint . --cache --cache-location=./build/.cache/eslint --ext .ts,.tsx",
+    "eslint:check": "eslint . --cache --cache-location=./build/.cache/eslint",
     "eslint": "jlpm eslint:check --fix",
     "lint": "jlpm lint:js && jlpm lint:py",
     "lint:check": "jlpm lint:js:check && jlpm lint:py:check",
@@ -46,9 +46,10 @@
     "test": "jlpm test:py"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^6.7.0",
-    "@typescript-eslint/parser": "^6.7.0",
-    "eslint": "^8.49.0",
+    "@eslint/js": "^10.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.0",
     "prettier": "^3.10.1",
@@ -68,79 +69,6 @@
         }
       }
     ]
-  },
-  "eslintConfig": {
-    "ignorePatterns": [
-      "**/__tests__/",
-      "**/_pypi.ts",
-      "**/*.d.ts",
-      "**/lib/",
-      "build/",
-      "coverage",
-      "dist/",
-      "docs/",
-      "node_modules/",
-      "tests/"
-    ],
-    "extends": [
-      "eslint:recommended",
-      "plugin:@typescript-eslint/eslint-recommended",
-      "plugin:@typescript-eslint/recommended",
-      "plugin:prettier/recommended"
-    ],
-    "parser": "@typescript-eslint/parser",
-    "parserOptions": {
-      "project": "tsconfigbase.json",
-      "sourceType": "module"
-    },
-    "plugins": [
-      "@typescript-eslint"
-    ],
-    "rules": {
-      "@typescript-eslint/naming-convention": [
-        "error",
-        {
-          "selector": "interface",
-          "format": [
-            "PascalCase"
-          ],
-          "custom": {
-            "regex": "^I[A-Z]",
-            "match": true
-          }
-        }
-      ],
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        {
-          "args": "none"
-        }
-      ],
-      "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-namespace": "off",
-      "@typescript-eslint/no-use-before-define": "off",
-      "@typescript-eslint/consistent-type-imports": [
-        "error",
-        {
-          "prefer": "type-imports",
-          "fixStyle": "separate-type-imports"
-        }
-      ],
-      "@typescript-eslint/quotes": [
-        "error",
-        "single",
-        {
-          "avoidEscape": true,
-          "allowTemplateLiterals": false
-        }
-      ],
-      "curly": [
-        "error",
-        "all"
-      ],
-      "eqeqeq": "error",
-      "prefer-arrow-callback": "error"
-    }
   },
   "packageManager": "yarn@3.5.0"
 }
