@@ -2,6 +2,32 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 0.8.8
+
+([Full Changelog](https://github.com/jupyterlite/pyodide-kernel/compare/@jupyterlite/pyodide-kernel-extension@0.8.7...88824917f1a053f38718c5adf1e5bada6ea8617f))
+
+### Maintenance and upkeep improvements
+
+- [0.8.x] Use jlpm instead of yarn in bump-version.py [#401](https://github.com/jupyterlite/pyodide-kernel/pull/401) ([@jtpio](https://github.com/jtpio))
+- Update to jupyterlite-core 0.8.8 [#398](https://github.com/jupyterlite/pyodide-kernel/pull/398) ([@bollwyvl](https://github.com/bollwyvl), [@jtpio](https://github.com/jtpio))
+- [0.8.x] Improve dependabot lockfile maintenance [#385](https://github.com/jupyterlite/pyodide-kernel/pull/385) ([@bollwyvl](https://github.com/bollwyvl), [@jtpio](https://github.com/jtpio))
+- [0.8.x] Update to pyodide 314.0.8 [#384](https://github.com/jupyterlite/pyodide-kernel/pull/384) ([@bollwyvl](https://github.com/bollwyvl), [@jtpio](https://github.com/jtpio))
+
+### Other merged PRs
+
+- Bump rimraf from 6.1.3 to 6.1.4 [#389](https://github.com/jupyterlite/pyodide-kernel/pull/389) ([@jtpio](https://github.com/jtpio))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterlite/pyodide-kernel/graphs/contributors?from=2026-11-05&to=2026-12-08&type=c))
+
+@bollwyvl ([activity](https://github.com/search?q=repo%3Ajupyterlite%2Fpyodide-kernel+involves%3Abollwyvl+updated%3A2026-11-05..2026-12-08&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlite%2Fpyodide-kernel+involves%3Ajtpio+updated%3A2026-11-05..2026-12-08&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 0.8.7
 
 ([Full Changelog](https://github.com/jupyterlite/pyodide-kernel/compare/v0.8.6...5d777f27082a3c797402462210a5e8eddc2f8bb0))
@@ -19,8 +45,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyterlite/pyodide-kernel/graphs/contributors?from=2026-09-10&to=2026-11-05&type=c))
 
 @bollwyvl ([activity](https://github.com/search?q=repo%3Ajupyterlite%2Fpyodide-kernel+involves%3Abollwyvl+updated%3A2026-09-10..2026-11-05&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlite%2Fpyodide-kernel+involves%3Ajtpio+updated%3A2026-09-10..2026-11-05&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 0.8.6
 
