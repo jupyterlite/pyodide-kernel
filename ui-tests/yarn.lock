@@ -1065,7 +1065,7 @@ __metadata:
   resolution: "@jupyterlite/pyodide-kernel-ui-tests@workspace:."
   dependencies:
     "@jupyterlab/galata": ~5.6.7
-    "@playwright/test": ^1.64.1
+    "@playwright/test": ^1.65.2
     rimraf: ^6.1.4
   languageName: unknown
   linkType: soft
@@ -1457,7 +1457,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:^1.60.0, @playwright/test@npm:^1.64.1":
+"@playwright/test@npm:^1.60.0":
   version: 1.64.1
   resolution: "@playwright/test@npm:1.64.1"
   dependencies:
@@ -1465,6 +1465,17 @@ __metadata:
   bin:
     playwright: cli.js
   checksum: 971aeb35bc50293984a5e1fa0d4f40be27fb845898edf0a6a6fa2bbd28aee0c1416f70149971ac09644784b873a7aa0cc24d002a4ffb7e1e34602b4736f043b0
+  languageName: node
+  linkType: hard
+
+"@playwright/test@npm:^1.65.2":
+  version: 1.65.2
+  resolution: "@playwright/test@npm:1.65.2"
+  dependencies:
+    playwright: 1.65.2
+  bin:
+    playwright: cli.js
+  checksum: edd96189d04c9f0f4baeaba62ca037f5acf2c7fb9f68a2d390cc38bdbd676e9a235402ff1cd746488753bd29be8bf188cdde0dfd9f5c49a7d7963bbb24e5bd22
   languageName: node
   linkType: hard
 
@@ -3444,6 +3455,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"playwright-core@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright-core@npm:1.65.2"
+  bin:
+    playwright-core: cli.js
+  checksum: 036ea58c648ced96c54164a20cf7c21f466d8341d84b4160453e9cd38ed1158492c128df6e469eeb428e0f7dc60258c224ecc53538b09cd098f3398f9f26aa25
+  languageName: node
+  linkType: hard
+
 "playwright@npm:1.64.1":
   version: 1.64.1
   resolution: "playwright@npm:1.64.1"
@@ -3452,6 +3472,17 @@ __metadata:
   bin:
     playwright: cli.js
   checksum: 74861fdf4087b6d4c33dce1779c977390591d4e76bb590a904018b3823d35b20737b3b8f8bddf8bf32969953b1e9a37f72ab3e33b4b1cebed4b1bcc4a5e62738
+  languageName: node
+  linkType: hard
+
+"playwright@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright@npm:1.65.2"
+  dependencies:
+    playwright-core: 1.65.2
+  bin:
+    playwright: cli.js
+  checksum: 4aaa07ab3a2ce3630a67e51987a3b6d59f2a502450e8574207efb9399c70897f8c0152ca83e92dc913a1e43879854b0eb3b53957a4d6f08b97bd10cdc63346a7
   languageName: node
   linkType: hard
 
