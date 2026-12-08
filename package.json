@@ -25,7 +25,7 @@
     "docs:lite": "cd examples && jupyter lite build",
     "docs:sphinx": "sphinx-build -W -b html docs build/docs",
     "docs": "jlpm docs:lite && jlpm docs:sphinx",
-    "eslint:check": "eslint . --cache --cache-location=./build/.cache/eslint",
+    "eslint:check": "eslint . --cache --cache-location=./build/.cache/eslint --max-warnings=0",
     "eslint": "jlpm eslint:check --fix",
     "lint": "jlpm lint:js && jlpm lint:py",
     "lint:check": "jlpm lint:js:check && jlpm lint:py:check",
@@ -47,6 +47,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@jupyter/eslint-plugin": "^1.5.1",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^10.16.0",

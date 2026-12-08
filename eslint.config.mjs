@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import jupyterPlugin from '@jupyter/eslint-plugin';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
@@ -6,6 +7,7 @@ import prettierRecommended from 'eslint-plugin-prettier/recommended';
 export default defineConfig([
   globalIgnores([
     '**/__tests__/',
+    '**/_output/',
     '**/_pypi.ts',
     '**/*.d.ts',
     '**/lib/',
@@ -14,10 +16,11 @@ export default defineConfig([
     '**/dist/',
     '**/docs/',
     '**/node_modules/',
-    '**/tests/',
+    'jupyterlite_pyodide_kernel/',
     // Lint TypeScript only: build outputs contain large JavaScript bundles.
     '**/*.{js,cjs,mjs}',
   ]),
+  jupyterPlugin.configs.recommended,
   {
     files: ['**/*.ts', '**/*.tsx'],
     extends: [
@@ -33,6 +36,9 @@ export default defineConfig([
       },
     },
     rules: {
+      // The base URL locates static assets and service worker endpoints of the
+      // page, which do not follow the server settings.
+      'jupyter/no-pageconfig-base-url': 'off',
       '@typescript-eslint/naming-convention': [
         'error',
         {
@@ -72,6 +78,13 @@ export default defineConfig([
       curly: ['error', 'all'],
       eqeqeq: 'error',
       'prefer-arrow-callback': 'error',
+    },
+  },
+  {
+    // This schema validates the piplite index. It is not a settings schema.
+    files: ['packages/pyodide-kernel/schema/piplite.v0.schema.json'],
+    rules: {
+      'jupyter/no-schema-enum': 'off',
     },
   },
 ]);
