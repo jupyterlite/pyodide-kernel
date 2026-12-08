@@ -60,7 +60,7 @@ export abstract class PyodideRemoteKernel {
     });
     // @ts-expect-error: pyodide._api is private
     this._pyodide._api.on_fatal = async (e: any) => {
-      let error = '';
+      let error: string;
       if (e.name === 'Exit') {
         error = 'Pyodide has exited and can no longer be used.';
       } else {
