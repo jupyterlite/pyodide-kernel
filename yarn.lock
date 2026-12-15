@@ -1115,7 +1115,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": ^8.74.0
     "@typescript-eslint/parser": ^8.74.0
     eslint: ^10.16.0
-    eslint-config-prettier: ^9.0.0
+    eslint-config-prettier: ^10.2.0
     eslint-plugin-prettier: ^5.0.0
     prettier: ^3.10.1
     rimraf: ^6.1.4
@@ -2337,14 +2337,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-config-prettier@npm:^9.0.0":
-  version: 9.1.0
-  resolution: "eslint-config-prettier@npm:9.1.0"
+"eslint-config-prettier@npm:^10.2.0":
+  version: 10.2.0
+  resolution: "eslint-config-prettier@npm:10.2.0"
   peerDependencies:
     eslint: ">=7.0.0"
   bin:
     eslint-config-prettier: bin/cli.js
-  checksum: 9229b768c879f500ee54ca05925f31b0c0bafff3d9f5521f98ff05127356de78c81deb9365c86a5ec4efa990cb72b74df8612ae15965b14136044c73e1f6a907
+  checksum: 78c99ef104b88095c6830db46df4a90105f0292421a1212812ca110bfeb885d47d81fe5ccfbf7ebd7e4cecc116fc5387710b0c2f2a51acbcf64ed353940e054e
   languageName: node
   linkType: hard
 
