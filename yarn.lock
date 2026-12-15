@@ -1035,9 +1035,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlite/application@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "@jupyterlite/application@npm:0.9.0"
+"@jupyterlite/application@npm:^0.10.0-alpha.0":
+  version: 0.10.0-alpha.0
+  resolution: "@jupyterlite/application@npm:0.10.0-alpha.0"
   dependencies:
     "@jupyterlab/application": ~4.7.0
     "@jupyterlab/coreutils": ~6.7.0
@@ -1046,13 +1046,13 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
-  checksum: 81dfd502e5632376c09dc90f0a30718ee39fa86bb3f2b0aef8aeefc19cc818de15f650521660c26e324f9a9c338f9f72684f62486e163569a6e8a4f0e6b648a8
+  checksum: 096d57de289883c0ff3d59435336edd098396bef80f138c47743496a30fb31d68dd51c62bb0ee18958e513aee5849703c0e58741a85408541ef4648e8244ecd4
   languageName: node
   linkType: hard
 
-"@jupyterlite/apputils@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "@jupyterlite/apputils@npm:0.9.0"
+"@jupyterlite/apputils@npm:^0.10.0-alpha.0":
+  version: 0.10.0-alpha.0
+  resolution: "@jupyterlite/apputils@npm:0.10.0-alpha.0"
   dependencies:
     "@jupyterlab/application": ~4.7.0
     "@jupyterlab/apputils": ~4.8.0
@@ -1065,28 +1065,28 @@ __metadata:
     "@jupyterlab/settingregistry": ~4.7.0
     "@jupyterlab/statedb": ~4.7.0
     "@jupyterlab/translation": ~4.7.0
-    "@jupyterlite/application": ^0.9.0
-    "@jupyterlite/services": ^0.9.0
-    "@jupyterlite/types": ^0.9.0
+    "@jupyterlite/application": ^0.10.0-alpha.0
+    "@jupyterlite/services": ^0.10.0-alpha.0
+    "@jupyterlite/types": ^0.10.0-alpha.0
     "@lumino/application": ^2.4.12
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@types/emscripten": ^1.39.6
     localforage: ^1.9.0
     mock-socket: ^9.3.1
-  checksum: 748ba34ee6f9f5fce020529589882bdb375c906b707302ba878b4f3d8b5edcedae3262307a34cd5676b0b04022aed9257260256ab6bf1f573771c1ddb39a2de0
+  checksum: 25633881ac69d01427adbaae14964142db8f3017a73933f26f18e334bcc847f292164946ee606e5eff99280a6a6ffc1e6b3fd874dfcdb9eb56ace74a100becbb
   languageName: node
   linkType: hard
 
-"@jupyterlite/localforage@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "@jupyterlite/localforage@npm:0.9.0"
+"@jupyterlite/localforage@npm:^0.10.0-alpha.0":
+  version: 0.10.0-alpha.0
+  resolution: "@jupyterlite/localforage@npm:0.10.0-alpha.0"
   dependencies:
     "@jupyterlab/coreutils": ~6.7.0
     "@lumino/coreutils": ^2.2.3
     localforage: ^1.9.0
     localforage-memoryStorageDriver: ^0.9.2
-  checksum: 80e28b8cd0e657aabba9565ebcebbac7a57f662a324e613a96de344f6d2fc40279d5b02b3c5ed6f69eacf966d6143e9bd10ce39c8a370da11fa5458f84d91861
+  checksum: dae4cb2c4ac1282fdd1570e90096ad7416c7372936ce5a8b5321ec619f9fe15033b85bf9b5c505e36f6e8af2172f17cb588e2fc30b2b8db315ca425a55309321
   languageName: node
   linkType: hard
 
@@ -1098,9 +1098,9 @@ __metadata:
     "@jupyterlab/application": ^4.7.0
     "@jupyterlab/coreutils": ^6.7.0
     "@jupyterlab/logconsole": ^4.7.0
-    "@jupyterlite/apputils": ^0.9.0
+    "@jupyterlite/apputils": ^0.10.0-alpha.0
     "@jupyterlite/pyodide-kernel": ^0.9.0
-    "@jupyterlite/services": ^0.9.0
+    "@jupyterlite/services": ^0.10.0-alpha.0
     rimraf: ^6.1.4
     typescript: ~5.9.3
   languageName: unknown
@@ -1130,7 +1130,7 @@ __metadata:
     "@babel/core": ^7.22.17
     "@jupyterlab/coreutils": ^6.7.0
     "@jupyterlab/logconsole": ^4.7.0
-    "@jupyterlite/services": ^0.9.0
+    "@jupyterlite/services": ^0.10.0-alpha.0
     coincident: ^4.1.1
     comlink: ^4.4.2
     esbuild: ^0.19.2
@@ -1140,16 +1140,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlite/services@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "@jupyterlite/services@npm:0.9.0"
+"@jupyterlite/services@npm:^0.10.0-alpha.0":
+  version: 0.10.0-alpha.0
+  resolution: "@jupyterlite/services@npm:0.10.0-alpha.0"
   dependencies:
     "@jupyterlab/coreutils": ~6.7.0
     "@jupyterlab/nbformat": ~4.7.0
     "@jupyterlab/observables": ~5.7.0
     "@jupyterlab/services": ~7.7.0
     "@jupyterlab/settingregistry": ~4.7.0
-    "@jupyterlite/localforage": ^0.9.0
+    "@jupyterlite/localforage": ^0.10.0-alpha.0
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -1161,16 +1161,16 @@ __metadata:
     localforage: ^1.9.0
     mime: ^3.0.0
     mock-socket: ^9.3.1
-  checksum: 69063caadd919fb56fbb7122dc3e6551992348d2ac38ce8e4d6bc64b7d8fb120e0ee2e4fd24cb4b72fa48e0bef58439bceb043713e473b3fda0c0f700d579362
+  checksum: 4bb634c3e4f54b0495cb4786c46553b218a8d8f4b82b954d2ec31b3ecbdf0e7f7619efecb703720db5457c64927129215a005c0ff11dd20bdb00e925a27b25b1
   languageName: node
   linkType: hard
 
-"@jupyterlite/types@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "@jupyterlite/types@npm:0.9.0"
+"@jupyterlite/types@npm:^0.10.0-alpha.0":
+  version: 0.10.0-alpha.0
+  resolution: "@jupyterlite/types@npm:0.10.0-alpha.0"
   dependencies:
     "@lumino/coreutils": ^2.2.3
-  checksum: f3721a7961ca89fd62b06eef18a1a1d7c1f69c8a23f87d7e1ac0aab72e8fe09cd923325a0988dfa52e2417dad44ee834bc37a7c35e869f47a6e6574cd70cf25b
+  checksum: 7dda2cd57b400fca77f6212e33d42144886763bce1135dd7d96d01f62b0068efb79ec199b9f01975e55f115f92a8ba409a8d16a0d5c74178e88396f401bf35dc
   languageName: node
   linkType: hard
 
