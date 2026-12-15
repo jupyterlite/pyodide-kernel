@@ -1,6 +1,6 @@
 """A Python kernel backed by Pyodide"""
 
-__version__ = "0.9.0b0"
+__version__ = "0.9.0"
 
 import sys
 
