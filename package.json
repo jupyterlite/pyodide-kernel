@@ -18,7 +18,7 @@
     "clean:cache": "rimraf node_modules/.cache build/.lite-cache examples/.jupyterlite.doit.db",
     "clean:dist": "rimraf dist",
     "clean": "jlpm workspaces foreach -tv run clean",
-    "deduplicate": "yarn-berry-deduplicate -s fewer --fail",
+    "deduplicate": "jlpm dedupe --strategy=fewerHighest",
     "dist:npm": "jlpm workspaces foreach -tv --no-private run dist",
     "dist:pypi": "pyproject-build .",
     "dist": "jlpm dist:pypi && jlpm dist:npm",
@@ -55,8 +55,7 @@
     "eslint-plugin-prettier": "^5.0.0",
     "prettier": "^3.10.1",
     "rimraf": "^6.1.4",
-    "typescript": "~5.9.3",
-    "yarn-berry-deduplicate": "^6.1.1"
+    "typescript": "~5.9.3"
   },
   "prettier": {
     "singleQuote": true,
