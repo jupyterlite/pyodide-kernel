@@ -8,6 +8,13 @@ updates:
     groups: { actions: { patterns: ['*'] } }
     cooldown: { default-days: 7 }
 
+  - target-branch: 0.9.x
+    package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }
+    cooldown: { default-days: 7 }
+
   - target-branch: 0.8.x
     package-ecosystem: github-actions
     directory: /
@@ -21,6 +28,12 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
 
+  - target-branch: 0.9.x
+    package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+
   - target-branch: 0.8.x
     package-ecosystem: npm
     directory: /
@@ -28,6 +41,12 @@ updates:
     cooldown: { default-days: 7 }
 
   - package-ecosystem: npm
+    directory: /ui-tests/
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+
+  - target-branch: 0.9.x
+    package-ecosystem: npm
     directory: /ui-tests/
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
