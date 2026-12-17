@@ -19,6 +19,12 @@ export interface ICompletionResult {
   status: 'ok' | 'error';
 }
 
+function isTypedArray(
+  value: unknown,
+): value is ArrayBufferView & ArrayLike<number | bigint> {
+  return ArrayBuffer.isView(value) && 'length' in value;
+}
+
 // An identifier followed by optional `.identifier` segments, ending the text
 // before a completion dot. Anything else (calls, indexing) is not resolved.
 const MEMBER_CHAIN_PATTERN = /(?:^|[^\w$.])([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)$/;
@@ -142,6 +148,17 @@ export class JavaScriptExecutor {
           .slice(0, 10)
           .map((item) => this._previewValue(item))
           .join(', ')}${value.length > 10 ? `, ... (${value.length} items)` : ''}]`,
+      };
+    }
+    if (isTypedArray(value)) {
+      const items = Array.from(value, (item) =>
+        typeof item === 'bigint' ? item.toString() : item,
+      );
+      return {
+        'text/plain': `${value.constructor?.name || 'TypedArray'}(${items.length}) [${items
+          .slice(0, 10)
+          .map((item) => this._previewValue(item))
+          .join(', ')}${items.length > 10 ? `, ... (${items.length} items)` : ''}]`,
       };
     }
 

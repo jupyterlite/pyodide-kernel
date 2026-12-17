@@ -124,5 +124,11 @@ test.describe('JavaScript cells', () => {
     expect(opaqueOutput).toContain('OpaqueValue');
     expect(opaqueOutput).not.toContain('AttributeError');
     expect(await runCell(28, "%%pyjs\npy.proxy('data')")).toContain('[1, 2]');
+    const typedArrayOutput = await runCell(
+      29,
+      '%%pyjs\nnew Float64Array([1.1, 2.2, 3.3, 4.4, 5.5])',
+    );
+    expect(typedArrayOutput).not.toContain("Can't clean for JSON");
+    expect(typedArrayOutput).toContain('1.1, 2.2, 3.3, 4.4, 5.5');
   });
 });
