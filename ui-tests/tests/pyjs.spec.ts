@@ -114,5 +114,15 @@ test.describe('JavaScript cells', () => {
     expect(
       await runCell(24, `%%pyjs\nimport '${sideEffectUrl}';\npyjsImportSideEffect`),
     ).toContain('42');
+
+    // A parenthesized last expression is returned, not turned into invalid code.
+    expect(await runCell(25, '%%pyjs\n(1, 2)')).toContain('2');
+    // Python objects returned from a cell keep their identity and type.
+    // Single line: CodeMirror auto-indents multi-line input, which would nest the assignment.
+    await runCell(26, "opaque_value = type('OpaqueValue', (), {})()");
+    const opaqueOutput = await runCell(27, "%%pyjs\npy.proxy('opaque_value')");
+    expect(opaqueOutput).toContain('OpaqueValue');
+    expect(opaqueOutput).not.toContain('AttributeError');
+    expect(await runCell(28, "%%pyjs\npy.proxy('data')")).toContain('[1, 2]');
   });
 });

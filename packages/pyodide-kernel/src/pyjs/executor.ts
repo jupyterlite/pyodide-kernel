@@ -19,6 +19,10 @@ export interface ICompletionResult {
   status: 'ok' | 'error';
 }
 
+// An identifier followed by optional `.identifier` segments, ending the text
+// before a completion dot. Anything else (calls, indexing) is not resolved.
+const MEMBER_CHAIN_PATTERN = /(?:^|[^\w$.])([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)$/;
+
 export class JavaScriptExecutor {
   constructor(private readonly _globalScope: Record<string, any>) {}
 
@@ -178,14 +182,14 @@ export class JavaScriptExecutor {
       const rootExpression = expression.slice(0, dot);
       partial = expression.slice(dot + 1) + token;
       cursorStart = lineStart + dot + 1;
-      try {
-        root = this._createScopedFunction(
-          'scope',
-          `with (scope) { return ${rootExpression}; }`,
-        )(this._globalScope);
-      } catch {
+      // Only a plain identifier/member chain is resolved, so that pressing Tab
+      // never runs calls or other side effects that appear before the dot.
+      const chain = rootExpression.match(MEMBER_CHAIN_PATTERN)?.[1];
+      const resolved = chain ? this._resolveMemberChain(chain.split('.')) : undefined;
+      if (!resolved) {
         return { matches: [], cursorStart, cursorEnd: cursorPos, status: 'error' };
       }
+      root = resolved.value;
     }
     const tail = line.slice(cursorInLine).match(/^[\w$]*/)?.[0] ?? '';
     const matches = this._getAllProperties(root, partial);
@@ -241,14 +245,17 @@ export class JavaScriptExecutor {
       lastNode.type === 'ExpressionStatement' &&
       lastNode.expression.type !== 'AssignmentExpression'
     ) {
-      const start = lastNode.expression.start;
-      const end = lastNode.expression.end;
-      if (!code.slice(end, lastNode.end).includes(';')) {
-        const expression = code.slice(start, end);
+      // Wrap the whole statement, not just the expression node: the expression's
+      // range excludes enclosing parentheses, so `(a, b)` must become `return (a, b);`.
+      const start = lastNode.start;
+      const end = lastNode.end;
+      if (!code.slice(lastNode.expression.end, end).includes(';')) {
         return {
           withReturn: true,
           modifiedUserCode:
-            code.slice(0, start) + `return ${expression};` + code.slice(end),
+            code.slice(0, start) +
+            `return ${code.slice(start, end)};` +
+            code.slice(end),
           extraReturnCode: '',
         };
       }
@@ -447,6 +454,46 @@ export class JavaScriptExecutor {
       url = `${urlPath}${urlPath.endsWith('/') ? '+esm' : '/+esm'}${urlSuffix}`;
     }
     return url;
+  }
+
+  /**
+   * Walks a dotted chain of names from the global scope without calling user code.
+   * Data properties are read directly; accessor properties (such as platform
+   * getters on the worker global) are read through their getter.
+   */
+  private _resolveMemberChain(names: string[]): { value: any } | undefined {
+    let current: any = this._globalScope;
+    for (const name of names) {
+      if (current === null || current === undefined) {
+        return undefined;
+      }
+      const descriptor = this._findPropertyDescriptor(current, name);
+      if (!descriptor) {
+        return undefined;
+      }
+      try {
+        current =
+          'value' in descriptor ? descriptor.value : descriptor.get?.call(current);
+      } catch {
+        return undefined;
+      }
+    }
+    return current === null || current === undefined ? undefined : { value: current };
+  }
+
+  private _findPropertyDescriptor(
+    target: any,
+    name: string,
+  ): PropertyDescriptor | undefined {
+    let current: any = target;
+    while (current !== null && current !== undefined) {
+      const descriptor = Object.getOwnPropertyDescriptor(current, name);
+      if (descriptor) {
+        return descriptor;
+      }
+      current = Object.getPrototypeOf(current);
+    }
+    return undefined;
   }
 
   private _createScopedFunction(...args: string[]): (...values: any[]) => any {

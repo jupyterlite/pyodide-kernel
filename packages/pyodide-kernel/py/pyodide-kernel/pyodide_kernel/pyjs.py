@@ -125,12 +125,9 @@ class PyjsMagics(Magics):
             error_type = _error_class(result.name)
             raise error_type(result.message, traceback)
         if hasattr(result, "pyproxy"):
-            proxy = result.pyproxy
-            copied = proxy.copy()
-            try:
-                return copied.unwrap()
-            except AttributeError:
-                return copied
+            # Accessing a PyProxy from Python already yields the original Python
+            # object, so return it as-is to preserve identity and mutation.
+            return result.pyproxy
         if hasattr(result, "mime"):
             return JsResult(result.value, result.mime.to_py())
         return None
