@@ -1,18 +1,18 @@
 # This is our ipykernel mock
-import typing
 import sys
-
-from .comm import get_comm_manager, CommManager
+import typing
 
 from IPython.utils.tokenutil import line_at_cursor, token_at_cursor
 from pyodide_js import loadPackagesFromImports as _load_packages_from_imports
 from traitlets import Any, Instance, default
 from traitlets.config import LoggingConfigurable
 
+from .comm import CommManager, get_comm_manager
+from .litetransform import LiteTransformerManager
+from .pyjs import get_runtime, split_pyjs_cell
+
 if typing.TYPE_CHECKING:
     from .interpreter import Interpreter
-
-from .litetransform import LiteTransformerManager
 
 try:
     from IPython.core.completer import provisionalcompleter as _provisionalcompleter
@@ -82,6 +82,22 @@ class PyodideKernel(LoggingConfigurable):
         return results
 
     def complete(self, code, cursor_pos):
+        pyjs_cell = split_pyjs_cell(code)
+        if pyjs_cell is not None:
+            if cursor_pos is None:
+                cursor_pos = len(code)
+            if pyjs_cell.body_start <= cursor_pos <= len(code):
+                runtime = get_runtime(self.interpreter)
+                result = runtime.complete(
+                    pyjs_cell.body, cursor_pos - pyjs_cell.body_start
+                )
+                return {
+                    "matches": result.matches.to_py(),
+                    "cursor_end": result.cursor_end + pyjs_cell.body_start,
+                    "cursor_start": result.cursor_start + pyjs_cell.body_start,
+                    "metadata": {},
+                    "status": result.status,
+                }
         if _use_experimental_60_completion:
             return self._experimental_do_complete(code, cursor_pos)
 
@@ -101,46 +117,57 @@ class PyodideKernel(LoggingConfigurable):
 
     async def run(self, code):
         self.interpreter._last_traceback = None
-        preprocessing_exc_tuple = None
-        results = {}
 
-        # apply pyodide-specific changes that need to occur before transforming
-        try:
-            lite_cell = await self.lite_transform_manager.transform_cell(code)
-        except Exception:
-            lite_cell = code
-            preprocessing_exc_tuple = sys.exc_info()
-
-        # load packages from pyodide-lock
-        try:
-            await _load_packages_from_imports(lite_cell)
-        except Exception:
-            self.interpreter.showtraceback()
-            preprocessing_exc_tuple = sys.exc_info()
-
-        # run upstream transforms
-        try:
-            transformed_cell = self.interpreter.transform_cell(lite_cell)
-        except Exception:
-            transformed_cell = lite_cell
-            preprocessing_exc_tuple = sys.exc_info()
-
-        if self.interpreter.should_run_async(
-            transformed_cell,
-            transformed_cell=transformed_cell,
-            preprocessing_exc_tuple=preprocessing_exc_tuple,
-        ):
+        pyjs_cell = split_pyjs_cell(code)
+        if pyjs_cell is not None:
+            results = {}
+            self.interpreter.pyjs_line_offset = pyjs_cell.line_offset
             await self.interpreter.run_cell_async(
-                raw_cell=lite_cell,
-                transformed_cell=transformed_cell,
-                preprocessing_exc_tuple=preprocessing_exc_tuple,
-                store_history=True
-            )
-        else:
-            self.interpreter.run_cell(
-                raw_cell=lite_cell,
+                raw_cell=code,
+                transformed_cell=pyjs_cell.transformed_cell,
                 store_history=True,
             )
+        else:
+            preprocessing_exc_tuple = None
+            results = {}
+
+            # apply pyodide-specific changes that need to occur before transforming
+            try:
+                lite_cell = await self.lite_transform_manager.transform_cell(code)
+            except Exception:
+                lite_cell = code
+                preprocessing_exc_tuple = sys.exc_info()
+
+            # load packages from pyodide-lock
+            try:
+                await _load_packages_from_imports(lite_cell)
+            except Exception:
+                self.interpreter.showtraceback()
+                preprocessing_exc_tuple = sys.exc_info()
+
+            # run upstream transforms
+            try:
+                transformed_cell = self.interpreter.transform_cell(lite_cell)
+            except Exception:
+                transformed_cell = lite_cell
+                preprocessing_exc_tuple = sys.exc_info()
+
+            if self.interpreter.should_run_async(
+                transformed_cell,
+                transformed_cell=transformed_cell,
+                preprocessing_exc_tuple=preprocessing_exc_tuple,
+            ):
+                await self.interpreter.run_cell_async(
+                    raw_cell=lite_cell,
+                    transformed_cell=transformed_cell,
+                    preprocessing_exc_tuple=preprocessing_exc_tuple,
+                    store_history=True,
+                )
+            else:
+                self.interpreter.run_cell(
+                    raw_cell=lite_cell,
+                    store_history=True,
+                )
 
         results["payload"] = self.interpreter.payload_manager.read_payload()
         self.interpreter.payload_manager.clear_payload()

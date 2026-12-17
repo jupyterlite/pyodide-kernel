@@ -1,5 +1,6 @@
 {
   "LiteBuildConfig": {
-    "output_dir": "dist"
+    "output_dir": "dist",
+    "expose_app_in_browser": true
   }
 }

@@ -1134,6 +1134,7 @@ __metadata:
     coincident: ^4.1.1
     comlink: ^4.4.2
     esbuild: ^0.19.2
+    meriyah: ^4
     pyodide: 314.0.8
     rimraf: ^6.1.4
     typescript: ~5.9.3
@@ -3044,6 +3045,13 @@ __metadata:
   peerDependencies:
     react: ">= 0.14.0"
   checksum: e7aaef2a85a7825c5f4cbf394fbd9ed51c45a29288e7b7e88cde63eef3f233448ecf3b9367f9eba2a5eea35db21b7ec06f96ac4a4c035643059c065ed4e6083b
+  languageName: node
+  linkType: hard
+
+"meriyah@npm:^4":
+  version: 4.5.0
+  resolution: "meriyah@npm:4.5.0"
+  checksum: 07b3225ac4528a2572d70ef6499fc97b1934558d49f968b14f167078439e7bc5e5da09fdb8bee9f8e16258fdf9822259054e6d312bd668c5678dfdf2849e3c6a
   languageName: node
   linkType: hard
 

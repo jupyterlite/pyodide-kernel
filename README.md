@@ -175,6 +175,51 @@ This should show something like the following:
 
 </details>
 
+## JavaScript cells (`%%pyjs`)
+
+Run JavaScript in the Pyodide worker, sharing a kernel session with Python:
+
+```javascript
+%%pyjs
+const numbers = py.get('data').map((value) => value * 2);
+console.log(numbers);
+numbers
+```
+
+`%%pyjs` is a cell magic that takes no arguments; `%pyjs` and mixing Python with
+JavaScript in one cell are not supported. It does not replace IPython's built-in `%%js`
+or `%%javascript`, which continue to run JavaScript in the page and can access the DOM.
+
+Top-level `let`, `const`, `var`, `function`, and `class` bindings persist between
+JavaScript cells and can be re-declared by rerunning a cell. Top-level `await` and
+static `import` statements are supported. Bare imports are resolved through jsDelivr and
+therefore need network access. JavaScript runs in a worker and has no DOM access.
+JavaScript inspection (Shift+Tab), `is_complete`, widgets, and comms are not supported.
+
+The last expression is displayed as a rich result. A trailing semicolon suppresses that
+result; assignments do not produce one. `console.log`, `info`, `debug`, `dir`, `table`,
+and `trace` write to stdout, while `warn` and `error` write to stderr. Use
+`py.display(value)` to display a value without returning it.
+
+The `py` bridge provides:
+
+- `py.get(name)`: return a converted copy of a Python primitive or built-in container;
+  other Python objects remain live proxies.
+- `py.proxy(name)`: return a live proxy to a Python value.
+- `py.set(name, value)`: assign a JavaScript value into the Python namespace.
+- `py.has(name)` and `py.keys()`: test for a Python name and list public names.
+- `py.display(value)`: publish a JavaScript value's rich MIME representations.
+
+Python can access persistent JavaScript bindings with `import js` and `js.name`.
+Declarations that shadow worker globals (such as `postMessage`) remain local to that
+cell and emit a warning, so they cannot replace the kernel's transport.
+
+This execution model is not a full JavaScript script environment: `const` bindings can
+be reassigned, there is no temporal dead zone, and persisted bindings are properties of
+`globalThis`. A JavaScript loop cannot be interrupted by Pyodide; restart the kernel to
+recover from one that does not yield. Calling
+`get_ipython().run_cell_magic('pyjs', ...)` directly returns an awaitable.
+
 ## Learn more
 
 ⚠️ The documentation for advanced configuration is available from the main JupyterLite
