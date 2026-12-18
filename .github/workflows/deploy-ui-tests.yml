@@ -3,7 +3,7 @@ name: Deploy UI Tests
 on:
   push:
     branches:
-      - main
+      - js
   pull_request:
   workflow_dispatch:
 
@@ -67,7 +67,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/js'
     permissions:
       pages: write
       id-token: write
