@@ -1,0 +1,81 @@
+name: Deploy UI Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JUPYTERLITE_NO_LIBARCHIVE: 1
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Base Setup
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+        with:
+          node_version: '24.x'
+          python_version: '3.11'
+
+      - name: Install dependencies
+        run: python -m pip install -U pip
+
+      - name: Install Python dependencies
+        run: python -m pip install -v -e ".[dev]"
+
+      - name: Install JS dependencies
+        run: jlpm --immutable
+
+      - name: Build the JS extension
+        run: jlpm build:prod
+
+      - name: Package the extension
+        run: jlpm dist:pypi
+
+      - name: Install the extension
+        run: python -m pip install -v "jupyterlab>=4.7.0,<4.8.0" dist/jupyterlite_pyodide_kernel*.whl
+
+      - name: Install UI test dependencies
+        working-directory: ui-tests
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 0
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+        run: jlpm install
+
+      - name: Build the JupyterLite site
+        working-directory: ui-tests
+        run: jlpm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ui-tests/dist
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
