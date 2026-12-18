@@ -76,6 +76,23 @@ export class JavaScriptExecutor {
   }
 
   getMimeBundle(value: any): IMimeBundle {
+    const bundle = this._getMimeBundle(value);
+    if ('application/json' in bundle) {
+      try {
+        const serialized = JSON.stringify(bundle['application/json']);
+        if (serialized === undefined) {
+          delete bundle['application/json'];
+        } else {
+          bundle['application/json'] = JSON.parse(serialized);
+        }
+      } catch {
+        delete bundle['application/json'];
+      }
+    }
+    return bundle;
+  }
+
+  private _getMimeBundle(value: any): IMimeBundle {
     if (value === null) {
       return { 'text/plain': 'null' };
     }
@@ -151,14 +168,15 @@ export class JavaScriptExecutor {
       };
     }
     if (isTypedArray(value)) {
-      const items = Array.from(value, (item) =>
-        typeof item === 'bigint' ? item.toString() : item,
-      );
+      const length = value.length;
+      const items = Array.from({ length: Math.min(length, 10) }, (_, index) => {
+        const item = value[index];
+        return typeof item === 'bigint' ? item.toString() : item;
+      });
       return {
-        'text/plain': `${value.constructor?.name || 'TypedArray'}(${items.length}) [${items
-          .slice(0, 10)
+        'text/plain': `${value.constructor?.name || 'TypedArray'}(${length}) [${items
           .map((item) => this._previewValue(item))
-          .join(', ')}${items.length > 10 ? `, ... (${items.length} items)` : ''}]`,
+          .join(', ')}${length > 10 ? `, ... (${length} items)` : ''}]`,
       };
     }
 
@@ -535,9 +553,7 @@ export class JavaScriptExecutor {
   }
 
   /**
-   * Walks a dotted chain of names from the global scope without calling user code.
-   * Data properties are read directly; accessor properties (such as platform
-   * getters on the worker global) are read through their getter.
+   * Walks a dotted chain of data properties without invoking user-defined getters.
    */
   private _resolveMemberChain(names: string[]): { value: any } | undefined {
     let current: any = this._globalScope;
@@ -549,9 +565,11 @@ export class JavaScriptExecutor {
       if (!descriptor) {
         return undefined;
       }
+      if (!('value' in descriptor)) {
+        return undefined;
+      }
       try {
-        current =
-          'value' in descriptor ? descriptor.value : descriptor.get?.call(current);
+        current = descriptor.value;
       } catch {
         return undefined;
       }

@@ -143,6 +143,19 @@ test.describe('JavaScript cells', () => {
     expect(await runCell(35, '%%pyjs\n2 + 3')).toContain('%%customjs');
     await runCell(36, "PYJS_MAGIC = '%%pyjs'");
     expect(await runCell(37, '%%pyjs\n2 + 3')).toContain('5');
+
+    expect(
+      await runCell(
+        38,
+        "%%pyjs\npy.set('nan_value', NaN); Number.isNaN(py.get('nan_value'))",
+      ),
+    ).toContain('true');
+    const unsafeDisplay = await runCell(
+      39,
+      '%%pyjs\nconst circular = {}; circular.self = circular; py.display(circular)',
+    );
+    expect(unsafeDisplay).toContain('self: {...}');
+    expect(unsafeDisplay).not.toContain("Can't clean for JSON");
   });
 
   test('supports a runtime-configurable JavaScript magic', async ({ page }) => {

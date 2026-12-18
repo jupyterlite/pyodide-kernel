@@ -30,6 +30,32 @@ type IExecuteResult = IOkResult | IErrorResult;
 type IConsoleMethod =
   'log' | 'info' | 'debug' | 'dir' | 'table' | 'trace' | 'warn' | 'error';
 
+function codePointOffsetToUtf16(code: string, offset: number): number {
+  let codePoints = 0;
+  let utf16Offset = 0;
+  for (const character of code) {
+    if (codePoints >= offset) {
+      break;
+    }
+    codePoints++;
+    utf16Offset += character.length;
+  }
+  return utf16Offset;
+}
+
+function utf16OffsetToCodePoint(code: string, offset: number): number {
+  let codePoints = 0;
+  let utf16Offset = 0;
+  for (const character of code) {
+    if (utf16Offset + character.length > offset) {
+      break;
+    }
+    utf16Offset += character.length;
+    codePoints++;
+  }
+  return codePoints;
+}
+
 export class PyjsRuntime {
   constructor(private readonly _pyodide: Pyodide.PyodideAPI) {}
 
@@ -99,11 +125,14 @@ export class PyjsRuntime {
   }
 
   complete(code: string, cursorPos: number): Record<string, unknown> {
-    const result = this._executor.completeRequest(code, cursorPos);
+    const result = this._executor.completeRequest(
+      code,
+      codePointOffsetToUtf16(code, cursorPos),
+    );
     return {
       matches: result.matches,
-      cursor_start: result.cursorStart,
-      cursor_end: result.cursorEnd,
+      cursor_start: utf16OffsetToCodePoint(code, result.cursorStart),
+      cursor_end: utf16OffsetToCodePoint(code, result.cursorEnd),
       metadata: {},
       status: result.status,
     };
@@ -262,7 +291,7 @@ export class PyjsRuntime {
   private _setPythonValue(name: string, value: unknown): void {
     const converted = this._isPyProxy(value) ? value : this._pyodide.toPy(value);
     this._userNamespace.set(name, converted);
-    if (converted !== value) {
+    if (converted !== value && this._isPyProxy(converted)) {
       converted.destroy();
     }
   }
