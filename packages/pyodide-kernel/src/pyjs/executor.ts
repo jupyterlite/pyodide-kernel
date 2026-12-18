@@ -191,7 +191,9 @@ export class JavaScriptExecutor {
     const prefix = line.slice(0, cursorInLine);
     const token = prefix.match(/[\w$]*$/)?.[0] ?? '';
     const expression = prefix.slice(0, prefix.length - token.length);
-    const dot = expression.lastIndexOf('.');
+    // Member completion only when the dot directly precedes the token being typed;
+    // a dot earlier on the line (`f(Math.PI + Ma`) must not swallow the operator.
+    const dot = expression.endsWith('.') ? expression.length - 1 : -1;
     let root: any = this._globalScope;
     let partial = token;
     let cursorStart = lineStart + cursorInLine - token.length;
@@ -359,6 +361,14 @@ export class JavaScriptExecutor {
         const guardedNames = names.filter((name) => this._protectedGlobals.has(name));
         if (guardedNames.length) {
           guardedNames.forEach((name) => shadowedGlobals.add(name));
+          if (node.type === 'VariableDeclaration') {
+            modifiedUserCode = this._replaceCode(
+              modifiedUserCode,
+              node.start,
+              node.end,
+              this._rewriteGuardedVariableDeclaration(modifiedUserCode, node),
+            );
+          }
           continue;
         }
         if (node.type === 'FunctionDeclaration') {
@@ -452,6 +462,57 @@ export class JavaScriptExecutor {
     rewritten += isPattern ? ')' : '';
     rewritten += code.substring(last.end, node.end);
     return rewritten.endsWith(';') ? rewritten : `${rewritten};`;
+  }
+
+  /**
+   * Rewrites a declaration in which some names shadow protected globals.
+   * Declarators that bind a protected name stay local declarations, and any other
+   * names they bind are copied onto the global scope afterwards. The remaining
+   * declarators become global assignments, as in `_rewriteVariableDeclaration`.
+   * `let a = 1, name = 2` becomes `;   a = 1; let name = 2;`.
+   */
+  private _rewriteGuardedVariableDeclaration(code: string, node: any): string {
+    let rewritten = ';'.padEnd(node.kind.length);
+    let position = node.start + node.kind.length;
+    node.declarations.forEach((declaration: any, index: number) => {
+      let gap = code.substring(position, declaration.start);
+      if (index > 0) {
+        gap = this._replaceSeparatorComma(gap);
+      }
+      const source = code.substring(declaration.start, declaration.end);
+      const names: string[] = [];
+      this._collectDeclaredIdentifiers(declaration.id, names);
+      const persisted = names.filter((name) => !this._protectedGlobals.has(name));
+      if (persisted.length < names.length) {
+        rewritten += `${gap}${node.kind} ${source}`;
+        for (const name of persisted) {
+          rewritten += `; globalThis[${JSON.stringify(name)}] = ${name}`;
+        }
+      } else if (declaration.id.type === 'Identifier') {
+        rewritten += `${gap}${source}${declaration.init ? '' : ' = undefined'}`;
+      } else {
+        rewritten += `${gap}(${source})`;
+      }
+      position = declaration.end;
+    });
+    rewritten += code.substring(position, node.end);
+    return rewritten.endsWith(';') ? rewritten : `${rewritten};`;
+  }
+
+  /** Replaces the `,` between two declarators with `;`, skipping comments. */
+  private _replaceSeparatorComma(gap: string): string {
+    for (let i = 0; i < gap.length; i++) {
+      if (gap.startsWith('//', i)) {
+        const end = gap.indexOf('\n', i);
+        i = end < 0 ? gap.length : end;
+      } else if (gap.startsWith('/*', i)) {
+        const end = gap.indexOf('*/', i + 2);
+        i = end < 0 ? gap.length : end + 1;
+      } else if (gap[i] === ',') {
+        return `${gap.slice(0, i)};${gap.slice(i + 1)}`;
+      }
+    }
+    return gap;
   }
 
   private _transformImportSource(source: string): string {

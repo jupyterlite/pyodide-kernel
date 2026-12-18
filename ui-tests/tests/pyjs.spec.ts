@@ -130,5 +130,11 @@ test.describe('JavaScript cells', () => {
     );
     expect(typedArrayOutput).not.toContain("Can't clean for JSON");
     expect(typedArrayOutput).toContain('1.1, 2.2, 3.3, 4.4, 5.5');
+
+    // A guarded name keeps only its own declarator local; the others persist.
+    expect(await runCell(30, '%%pyjs\nlet keptValue = 40, postMessage = 2')).toContain(
+      'shadows a worker global',
+    );
+    expect(await runCell(31, '%%pyjs\nkeptValue + 2')).toContain('42');
   });
 });
