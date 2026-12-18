@@ -136,5 +136,39 @@ test.describe('JavaScript cells', () => {
       'shadows a worker global',
     );
     expect(await runCell(31, '%%pyjs\nkeptValue + 2')).toContain('42');
+
+    expect(await runCell(32, 'PYJS_MAGIC')).toContain('%%pyjs');
+    await runCell(33, "PYJS_MAGIC = '%%customjs'");
+    expect(await runCell(34, '%%customjs\n2 + 3')).toContain('5');
+    expect(await runCell(35, '%%pyjs\n2 + 3')).toContain('%%customjs');
+    await runCell(36, "PYJS_MAGIC = '%%pyjs'");
+    expect(await runCell(37, '%%pyjs\n2 + 3')).toContain('5');
+  });
+
+  test('supports a runtime-configurable JavaScript magic', async ({ page }) => {
+    await page.goto('lab/index.html');
+    const notebookName = await page.notebook.createNew(undefined, {
+      kernel: 'python',
+    });
+    expect(notebookName).not.toBeNull();
+    await page.locator('#jp-main-statusbar').getByText('Idle').waitFor();
+
+    const runCell = async (index: number, code: string): Promise<string> => {
+      if (index > 0) {
+        await page.notebook.addCell('code', code);
+      } else {
+        await page.notebook.setCell(index, 'code', code);
+      }
+      await page.notebook.runCell(index, { inplace: true });
+      await page.locator('#jp-main-statusbar').getByText('Idle').waitFor();
+      return (await (await page.notebook.getCellOutput(index))?.textContent()) ?? '';
+    };
+
+    expect(await runCell(0, 'PYJS_MAGIC')).toContain('%%pyjs');
+    await runCell(1, "PYJS_MAGIC = '%%customjs'");
+    expect(await runCell(2, '%%customjs\n2 + 3')).toContain('5');
+    expect(await runCell(3, '%%pyjs\n2 + 3')).toContain('%%customjs');
+    await runCell(4, "PYJS_MAGIC = '%%pyjs'");
+    expect(await runCell(5, '%%pyjs\n2 + 3')).toContain('5');
   });
 });

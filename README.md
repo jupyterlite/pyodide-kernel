@@ -190,6 +190,20 @@ numbers
 JavaScript in one cell are not supported. It does not replace IPython's built-in `%%js`
 or `%%javascript`, which continue to run JavaScript in the page and can access the DOM.
 
+The magic name is configurable at runtime through the Python variable `PYJS_MAGIC`,
+which defaults to `"%%pyjs"`. Set it in a Python cell before running JavaScript cells,
+then use the configured header. Choose a distinct name to keep the built-in `%%js` and
+`%%javascript` magics unchanged:
+
+```python
+PYJS_MAGIC = "%%customjs"
+```
+
+```javascript
+%%customjs
+1 + 1
+```
+
 Top-level `let`, `const`, `var`, `function`, and `class` bindings persist between
 JavaScript cells and can be re-declared by rerunning a cell. Top-level `await` and
 static `import` statements are supported. Bare imports are resolved through jsDelivr and
@@ -218,7 +232,8 @@ This execution model is not a full JavaScript script environment: `const` bindin
 be reassigned, there is no temporal dead zone, and persisted bindings are properties of
 `globalThis`. A JavaScript loop cannot be interrupted by Pyodide; restart the kernel to
 recover from one that does not yield. Calling
-`get_ipython().run_cell_magic('pyjs', ...)` directly returns an awaitable.
+`get_ipython().run_cell_magic('pyjs', ...)` directly returns an awaitable while
+`PYJS_MAGIC` is set to its default.
 
 ## Learn more
 

@@ -7,7 +7,8 @@ from typing import Any
 from IPython.core.error import UsageError
 from IPython.core.magic import Magics, cell_magic, magics_class
 
-_PYJS_HEADER = re.compile(r"[ \t]*%%pyjs(?:[ \t]+(.*))?[ \t]*")
+DEFAULT_PYJS_MAGIC = "%%pyjs"
+PYJS_MAGIC_VARIABLE = "PYJS_MAGIC"
 _PYJS_ERRORS: dict[str, type["PyjsError"]] = {}
 
 
@@ -20,7 +21,7 @@ class PyjsCell:
     transformed_cell: str
 
 
-def split_pyjs_cell(code: str) -> PyjsCell | None:
+def split_pyjs_cell(code: str, magic: str = DEFAULT_PYJS_MAGIC) -> PyjsCell | None:
     offset = 0
     lines = code.splitlines(keepends=True)
     for index, raw_line in enumerate(lines):
@@ -28,7 +29,20 @@ def split_pyjs_cell(code: str) -> PyjsCell | None:
         if not line.strip():
             offset += len(raw_line)
             continue
-        match = _PYJS_HEADER.fullmatch(line)
+        if not line.lstrip(" \t").startswith("%%"):
+            return None
+        if (
+            not isinstance(magic, str)
+            or not magic.startswith("%%")
+            or len(magic) == 2
+            or any(character.isspace() for character in magic)
+        ):
+            raise ValueError(
+                f"{PYJS_MAGIC_VARIABLE} must start with '%%' followed by a "
+                "non-whitespace name"
+            )
+        header_pattern = re.compile(rf"[ \t]*{re.escape(magic)}(?:[ \t]+(.*))?[ \t]*")
+        match = header_pattern.fullmatch(line)
         if match is None:
             return None
         args = (match.group(1) or "").strip()
@@ -36,7 +50,7 @@ def split_pyjs_cell(code: str) -> PyjsCell | None:
         body = code[body_start:]
         line_offset = index + 1
         transformed_cell = (
-            f"await get_ipython().run_cell_magic('pyjs', {args!r}, {body!r})\n"
+            f"await get_ipython().run_cell_magic('pyjs_internal', {args!r}, {body!r})\n"
         )
         return PyjsCell(
             args=args,
@@ -102,10 +116,20 @@ def get_runtime(shell):
 
 @magics_class
 class PyjsMagics(Magics):
+    @cell_magic("pyjs_internal")
+    def pyjs_internal(self, line: str, cell: str):
+        magic = self.shell.user_ns.get(PYJS_MAGIC_VARIABLE, DEFAULT_PYJS_MAGIC)
+        if line.strip():
+            raise UsageError(f"{magic} takes no arguments")
+        return self._run(cell)
+
     @cell_magic
     def pyjs(self, line: str, cell: str):
+        magic = self.shell.user_ns.get(PYJS_MAGIC_VARIABLE, DEFAULT_PYJS_MAGIC)
+        if magic != DEFAULT_PYJS_MAGIC:
+            raise UsageError(f"{DEFAULT_PYJS_MAGIC} is not active; use {magic} instead")
         if line.strip():
-            raise UsageError("%%pyjs takes no arguments")
+            raise UsageError(f"{magic} takes no arguments")
         return self._run(cell)
 
     async def _run(self, cell: str):

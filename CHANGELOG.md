@@ -8,7 +8,7 @@
 
 ### New features
 
-- Add JavaScript cell execution with the `%%pyjs` magic
+- Add JavaScript cell execution with a runtime-configurable magic (default `%%pyjs`)
 
 ### Maintenance and upkeep improvements
 

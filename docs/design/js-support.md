@@ -14,8 +14,9 @@ the command host are **not** used.
 
 ## 1. Summary
 
-Add a `%%pyjs` cell magic. A cell that starts with `%%pyjs` runs its body as JavaScript
-inside the Pyodide Web Worker, in the same kernel session as Python.
+Add a configurable JavaScript cell magic, defaulting to `%%pyjs`. A cell that starts
+with the value of the Python variable `PYJS_MAGIC` runs its body as JavaScript inside
+the Pyodide Web Worker, in the same kernel session as Python.
 
 - Top-level `let`, `const`, `var`, `function`, and `class` declarations persist across
   cells. Re-running a cell that declares `const x = 1` rebinds `x`.
@@ -26,8 +27,8 @@ inside the Pyodide Web Worker, in the same kernel session as Python.
 - JavaScript reads and writes Python variables through a `py` bridge. Python reads
   JavaScript bindings through the existing `js` module.
 
-Every cell that does not start with `%%pyjs` behaves exactly as today. This includes
-`%%js` and `%%javascript`.
+With `PYJS_MAGIC` at its default, every cell that does not start with `%%pyjs` behaves
+exactly as today. `%%js` and `%%javascript` remain unchanged.
 
 ```text
 In [1]: data = [1, 2, 3]
@@ -50,7 +51,7 @@ Out[3]: [2, 4, 6]
 
 | Topic | Decision |
 | --- | --- |
-| Magic | `%%pyjs`, cell form only. `%%js` and `%%javascript` are unchanged (3.2). |
+| Magic | Configured by `PYJS_MAGIC` (default `%%pyjs`), cell form only. `%%js` and `%%javascript` are unchanged (3.2). |
 | Mixing languages in one cell | Not supported. |
 | State sharing | Bridged both ways (section 7). |
 | `let` / `const` | Persist across cells. Re-declaring across cells is allowed. |
@@ -101,7 +102,7 @@ These were checked with probes against IPython 9.17:
 
 - `run_cell_async(raw_cell=…, transformed_cell=…)` keeps the body byte-for-byte,
   increments the execution count, and records `In`/`Out`.
-- A `transformed_cell` of `await get_ipython().run_cell_magic('pyjs', '', body)` works.
+- A `transformed_cell` of `await get_ipython().run_cell_magic('pyjs_internal', '', body)` works.
   The magic returns a coroutine, IPython awaits it with top-level await, and the awaited
   value goes through the displayhook.
 - A result object with `_repr_mimebundle_()` is published with its full bundle
@@ -123,14 +124,14 @@ reference kernel already has one, and it also supports `await` and `import`.
 execute_request
       │
       ▼
-PyodideKernel.run(code) ──[not %%pyjs]──► existing pipeline (byte-for-byte unchanged)
-      │ [%%pyjs]
+PyodideKernel.run(code) ──[not configured magic]──► existing pipeline (unchanged)
+      │ [configured magic, default %%pyjs]
       ▼
 interpreter.run_cell_async(raw_cell=code,
-    transformed_cell="await get_ipython().run_cell_magic('pyjs', args, body)")
+    transformed_cell="await get_ipython().run_cell_magic('pyjs_internal', args, body)")
       │   IPython: execution count, In/Out/_, displayhook, tracebacks
       ▼
-PyjsMagics.pyjs(line, cell) -> coroutine              [Python: pyodide_kernel/pyjs.py]
+PyjsMagics.pyjs_internal(line, cell) -> coroutine     [Python: pyodide_kernel/pyjs.py]
       │   from _pyodide_kernel_pyjs import runtime    (JS module registered by worker)
       ▼
 await runtime.execute(body, options)                  [TS: src/pyjs/runtime.ts]
@@ -283,7 +284,8 @@ The only change to `run()` is an early branch. The existing code moves under `el
 unchanged. The payload and status code stay shared.
 
 ```python
-pyjs_cell = split_pyjs_cell(code)
+pyjs_magic = self.interpreter.user_ns.get("PYJS_MAGIC", "%%pyjs")
+pyjs_cell = split_pyjs_cell(code, pyjs_magic)
 if pyjs_cell is not None:
     self.interpreter.pyjs_line_offset = pyjs_cell.line_offset
     await self.interpreter.run_cell_async(
@@ -295,14 +297,20 @@ else:
     ...  # existing lite transform / package loading / transform_cell / run_cell(_async)
 ```
 
-`split_pyjs_cell(code)` lives in `pyjs.py` and imports nothing from Pyodide:
+`split_pyjs_cell(code, magic)` lives in `pyjs.py` and imports nothing from Pyodide.
+`Interpreter` initializes the user-namespace variable `PYJS_MAGIC` to `%%pyjs` unless
+already set, and the kernel reads it on each run and completion request. Users may
+change it in a Python cell; it must start with `%%`, have a name after the prefix, and
+contain no whitespace. The registered internal IPython cell magic is `pyjs_internal`; the
+public `pyjs` handler remains available for direct invocation with the default name.
 
 - Skip leading blank lines.
-- The first non-blank line must match `^[ \t]*%%pyjs(?:[ \t]+(.*))?[ \t]*$`. This rejects
-  `%%pyjsx`.
+- The first non-blank line must match the configured magic exactly, followed by
+  optional arguments. This rejects longer prefixes such as `%%pyjsx`.
 - The body is all following lines, **verbatim**.
 - `line_offset` is the number of raw lines before the body.
-- `transformed_cell` is `f"await get_ipython().run_cell_magic('pyjs', {args!r}, {body!r})\n"`.
+- `transformed_cell` is
+  `f"await get_ipython().run_cell_magic('pyjs_internal', {args!r}, {body!r})\n"`.
 
 This route skips the `%pip` transform and `loadPackagesFromImports`, which are
 Python-only. `litetransform.py` is not changed.
@@ -312,8 +320,10 @@ Python-only. `litetransform.py` is not changed.
 The magics class is registered in `Interpreter.__init__` with
 `self.register_magics(PyjsMagics)`.
 
-- `pyjs(line, cell)` raises `UsageError("%%pyjs takes no arguments")` if `line` is not
-  empty. Otherwise it returns the coroutine `self._run(cell)`.
+- `pyjs_internal(line, cell)` raises a `UsageError` naming the configured magic if
+  `line` is not empty. Otherwise it returns the coroutine `self._run(cell)`.
+- If `PYJS_MAGIC` changes, the public `%%pyjs` handler reports the active magic instead
+  of running a JavaScript cell under the old name.
 - `_run` does the following:
   1. Lazily initializes the runtime on the first call. It imports
      `_pyodide_kernel_pyjs` and calls `runtime.init(user_ns_proxy, write)`. `write`
@@ -328,12 +338,12 @@ The magics class is registered in `Interpreter.__init__` with
      traceback lines. No mime and no proxy means it returns `None`.
 - The magic is not decorated with `@output_can_be_silenced`. Suppressing with `;` is
   decided in JavaScript, because the trailing `;` belongs to the JS source.
-- If the magic is invoked directly with `get_ipython().run_cell_magic('pyjs', …)`, it
-  returns an awaitable. This is documented.
+- If the magic is invoked directly with `get_ipython().run_cell_magic('pyjs', …)`
+  while using the default name, it returns an awaitable. This is documented.
 
 ### 6.3 Completion inside `%%pyjs` cells
 
-In `PyodideKernel.complete(code, cursor_pos)`, if `split_pyjs_cell(code)` matches and the
+In `PyodideKernel.complete(code, cursor_pos)`, if `split_pyjs_cell(code, current_magic)` matches and the
 cursor is inside the body, return `runtime.complete(body, cursor_in_body)` with positions
 shifted back to cell coordinates. The runtime is initialized lazily if needed. Otherwise,
 the existing code path runs unchanged. `inspect` and `is_complete` are unchanged.
@@ -403,7 +413,7 @@ Code splitting is a possible later optimization.
 | Execution count, `In`/`Out`, `_`, error replies | Same mechanisms. `%%pyjs` uses IPython's own path. |
 | Worker globals and console | Untouched until the first `%%pyjs` cell. After that, `globalThis.py` and the user's bindings exist. The console is patched only while a `%%pyjs` cell runs. Worker globals are never overwritten by declarations. |
 | Python namespace | Changed only by `py.set`. |
-| Cells starting with `%%pyjs` | Today they fail with "Cell magic `%%pyjs` not found". This is the only behavior change. |
+| JavaScript magic header | Defaults to `%%pyjs`; changing `PYJS_MAGIC` changes the active header. The old `%%pyjs` handler advises using the configured name. |
 | Bundle size | Grows (section 10). |
 
 ## 12. Testing

@@ -9,7 +9,12 @@ from traitlets.config import LoggingConfigurable
 
 from .comm import CommManager, get_comm_manager
 from .litetransform import LiteTransformerManager
-from .pyjs import get_runtime, split_pyjs_cell
+from .pyjs import (
+    DEFAULT_PYJS_MAGIC,
+    PYJS_MAGIC_VARIABLE,
+    get_runtime,
+    split_pyjs_cell,
+)
 
 if typing.TYPE_CHECKING:
     from .interpreter import Interpreter
@@ -82,7 +87,10 @@ class PyodideKernel(LoggingConfigurable):
         return results
 
     def complete(self, code, cursor_pos):
-        pyjs_cell = split_pyjs_cell(code)
+        pyjs_cell = split_pyjs_cell(
+            code,
+            self.interpreter.user_ns.get(PYJS_MAGIC_VARIABLE, DEFAULT_PYJS_MAGIC),
+        )
         if pyjs_cell is not None:
             if cursor_pos is None:
                 cursor_pos = len(code)
@@ -118,7 +126,10 @@ class PyodideKernel(LoggingConfigurable):
     async def run(self, code):
         self.interpreter._last_traceback = None
 
-        pyjs_cell = split_pyjs_cell(code)
+        pyjs_cell = split_pyjs_cell(
+            code,
+            self.interpreter.user_ns.get(PYJS_MAGIC_VARIABLE, DEFAULT_PYJS_MAGIC),
+        )
         if pyjs_cell is not None:
             results = {}
             self.interpreter.pyjs_line_offset = pyjs_cell.line_offset
