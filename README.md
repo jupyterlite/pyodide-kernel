@@ -177,6 +177,9 @@ This should show something like the following:
 
 ## JavaScript cells (`%%pyjs`)
 
+The JavaScript execution implementation is mainly migrated from
+[jupyterlite/javascript-kernel](https://github.com/jupyterlite/javascript-kernel).
+
 Run JavaScript in the Pyodide worker, sharing a kernel session with Python:
 
 ```javascript
