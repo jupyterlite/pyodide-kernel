@@ -1,0 +1,1 @@
+globalThis.pyjsImportSideEffect = 42;

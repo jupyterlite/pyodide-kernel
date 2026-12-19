@@ -54,7 +54,8 @@
     "@jupyterlab/logconsole": "^4.7.0",
     "@jupyterlite/services": "^0.10.0-alpha.0",
     "coincident": "^4.1.1",
-    "comlink": "^4.4.2"
+    "comlink": "^4.4.2",
+    "meriyah": "^4"
   },
   "devDependencies": {
     "@babel/core": "^7.22.17",

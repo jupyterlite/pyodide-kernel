@@ -6,6 +6,10 @@
 
 ([Full Changelog](https://github.com/jupyterlite/pyodide-kernel/compare/@jupyterlite/pyodide-kernel-extension@0.9.0...60210d8b87865287651ad16270d70549677d9047))
 
+### New features
+
+- Add JavaScript cell execution with a runtime-configurable magic (default `%%pyjs`)
+
 ### Maintenance and upkeep improvements
 
 - Update to JupyterLite `0.10.0a0` [#414](https://github.com/jupyterlite/pyodide-kernel/pull/414) ([@jtpio](https://github.com/jtpio))

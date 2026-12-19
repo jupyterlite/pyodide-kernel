@@ -11,6 +11,8 @@ import type { DriveFS } from '@jupyterlite/services/lib/contents/drivefs';
 
 import { importModule } from './loader';
 
+import { PyjsRuntime } from './pyjs/runtime';
+
 import type { IPyodideWorkerKernel } from './tokens';
 
 export abstract class PyodideRemoteKernel {
@@ -36,6 +38,9 @@ export abstract class PyodideRemoteKernel {
     }
 
     await this.initRuntime(options);
+    this._pyodide.registerJsModule('_pyodide_kernel_pyjs', {
+      runtime: new PyjsRuntime(this._pyodide),
+    });
     await this.initFilesystem(options);
     await this.initPackageManager(options);
     await this.initKernel(options);

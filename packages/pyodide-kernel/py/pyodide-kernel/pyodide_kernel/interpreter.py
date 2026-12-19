@@ -9,6 +9,7 @@ from IPython.core.shellapp import InteractiveShellApp
 
 from .display import LiteDisplayHook, LiteDisplayPublisher
 from .kernel import PyodideKernel
+from .pyjs import DEFAULT_PYJS_MAGIC, PYJS_MAGIC_VARIABLE, PyjsMagics
 
 __all__ = ["Interpreter"]
 
@@ -27,6 +28,9 @@ class Interpreter(InteractiveShell):
         self._last_traceback = None
         self._input = None
         self._getpass = None
+        self.pyjs_line_offset = 1
+        self.user_ns.setdefault(PYJS_MAGIC_VARIABLE, DEFAULT_PYJS_MAGIC)
+        self.register_magics(PyjsMagics)
 
     @property
     def input(self):
