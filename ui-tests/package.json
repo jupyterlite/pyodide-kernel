@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@jupyterlab/galata": "~5.7.0",
-    "@playwright/test": "^1.66.0"
+    "@playwright/test": "^1.66.1"
   },
   "packageManager": "yarn@3.5.0"
 }
